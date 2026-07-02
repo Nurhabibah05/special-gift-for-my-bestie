@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spesial Buat Sengkuh</title>
+    <!-- Mengambil Font Premium & Keren dari Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@600;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%); /* Latar belakang gradasi pink & biru lembut */
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* KOTAK UTAMA TEMA PINK (BERSIH & STABIL) */
+        .card {
+            background: rgba(255, 240, 245, 0.96); 
+            padding: 35px 25px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(255, 182, 193, 0.4); 
+            text-align: center;
+            max-width: 480px;
+            width: 92%;
+            backdrop-filter: blur(15px);
+            z-index: 10;
+            position: relative;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid rgba(255, 105, 180, 0.4); 
+        }
+
+        /* Sistem Slide */
+        .slide {
+            display: none;
+            width: 100%;
+            animation: cubic-bezier(0.4, 0, 0.2, 1) fadeIn 0.8s forwards;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        /* Khusus Slide 4 agar bisa scroll fotonya */
+        #slide4 {
+            overflow-y: auto;
+            max-height: 82vh;
+            padding-right: 5px;
+        }
+        #slide4::-webkit-scrollbar {
+            width: 5px;
+        }
+        #slide4::-webkit-scrollbar-thumb {
+            background: #ffb6c1;
+            border-radius: 10px;
+        }
+
+        /* Frame Foto Utama (Slide 1) */
+        .single-photo {
+            width: 190px;
+            height: 250px;
+            margin: 0 auto 18px auto;
+            border-radius: 16px;
+            border: 5px solid #ffffff;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.15);
+        }
+        .single-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* TATA LETAK KOLASE FOTO / GRID LAYOUT (Slide 4) */
+        .photo-layout-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 18px 0;
+            padding: 4px;
+        }
+
+        .grid-item {
+            width: 100%;
+            height: 115px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 3px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            cursor: pointer;
+        }
+
+        .grid-item:hover {
+            transform: scale(1.08) translateY(-3px);
+            box-shadow: 0 12px 20px rgba(255, 20, 147, 0.25);
+            z-index: 5;
+            border-color: #ff007f;
+        }
+
+        .grid-item.large-layout {
+            grid-column: span 2;
+            height: 135px;
+        }
+
+        .grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* WINDOW FOKUS (LIGHTBOX POP-UP) */
+        .lightbox {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(25, 15, 20, 0.9);
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .lightbox.show {
+            display: flex;
+            opacity: 1;
+        }
+        .lightbox-content {
+            max-width: 85%;
+            max-height: 80vh;
+            border-radius: 12px;
+            border: 5px solid white;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .lightbox.show .lightbox-content {
+            transform: scale(1);
+        }
+
+        /* Tombol Navigasi dengan Gradasi Tema Pink */
+        .btn {
+            background: linear-gradient(135deg, #ff007f 0%, #ff758c 100%);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            font-size: 1rem;
+            font-family: 'Quicksand', sans-serif;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 7px 20px rgba(255, 0, 127, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            margin-bottom: 5px;
+        }
+
+        .btn:hover {
+            box-shadow: 0 10px 25px rgba(255, 0, 127, 0.5);
+            transform: scale(1.05) translateY(-1px);
+        }
+
+        /* HEADER UTAMA */
+        h1 {
+            font-family: 'Playpen Sans', cursive;
+            background: linear-gradient(135deg, #d13b7d 0%, #6a1b42 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-top: 5px;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        /* Wadah teks minimalis agar tinggi card stabil */
+        .typewriter-box {
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #5c4452;
+            line-height: 1.6;
+            margin: 10px 0;
+            font-weight: 500;
+        }
+
+        .highlight-text {
+            font-family: 'Playpen Sans', cursive;
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ff007f 0%, #ff5e62 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 12px 0;
+            display: block;
+        }
+
+        /* Efek kursor ketik pink manis */
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: #ff007f;
+            margin-left: 3px;
+            animation: blink 0.6s infinite;
+        }
+
+        @keyframes blink {
+            50% { background-color: transparent; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO/LAGU: Membaca file monokrom.mp3 -->
+    <audio id="bgMusic" loop>
+        <source src="monokrom.mp3" type="audio/mp3">
+    </audio>
+
+    <!-- WINDOW FOKUS FOTO (LIGHTBOX) -->
+    <div class="lightbox" id="photoLightbox" onclick="closePhoto()">
+        <img class="lightbox-content" id="focusedImage" src="" alt="Fokus Foto">
+    </div>
+
+    <div class="card">
+        
+        <!-- SLIDE 1: SURAT PEMBUKAAN -->
+        <div class="slide active" id="slide1">
+            <div class="single-photo">
+                <img src="fe6eee4c-6f33-496f-be31-5c0513117c9f-1_all_1465.jpg" alt="Foto Pembuka">
+            </div>
+            <h1>Buka Surat Ini Yuk... 💌</h1>
+            <div class="typewriter-box">
+                <p id="text1">Allow seng ada sedikit pesan kecil ni dari ku, special gift for u.</p>
+            </div>
+            <button class="btn" onclick="mulaiWeb()">Buka Sekarang ✨</button>
+        </div>
+
+        <!-- SLIDE 2: UCAPAN PEMBUKA -->
+        <div class="slide" id="slide2">
+            <h1>✨ Hello ✨</h1>
+            <span class="highlight-text">Haii sengkuh... 🥰👋</span>
+            <div class="typewriter-box">
+                <p id="text2"></p>
+            </div>
+            <button class="btn" id="btn2" style="display:none;" onclick="nextSlide(3)">Lanjut Baca ➡️</button>
+        </div>
+
+        <!-- SLIDE 3: KATA-KATA UTAMA -->
+        <div class="slide" id="slide3">
+            <h1>Untuk Sahabat Terbaikku 🌟</h1>
+            <div class="typewriter-box" style="min-height: 180px;">
+                <p id="text3"></p>
+            </div>
+            <button class="btn" id="btn3" style="display:none;" onclick="nextSlide(4)">Lihat Kenangan Kita 📸</button>
+        </div>
+
+        <!-- SLIDE 4: GALERI FOTO -->
+        <div class="slide" id="slide4">
+            <h1>Kilas Balik Momen Kita 🎞️</h1>
+            <p style="font-size: 0.9rem; color: #b58fa2; margin-top: -5px;">(Klik fotonya untuk memperbesar ya! ✨)</p>
+            
+            <div class="photo-layout-grid">
+                <div class="grid-item large-layout" onclick="focusPhoto(this)"><img src="fe6eee4c-6f33-496f-be31-5c0513117c9f-1_all_1465.jpg"></div>
+                <div class="grid-item" onclick="focusPhoto(this)"><img src="fe6eee4c-6f33-496f-be31-5c0513117c9f-1_all_1467.jpg"></div>
+                <div class="grid-item" onclick="focusPhoto(this)"><img src="fe6eee4c-6f33-496f-be31-5c0513117c9f-1_all_1140.jpg"></div>
+                <div class="grid-item large-layout" onclick="focusPhoto(this)"><img src="fe6eee4c-6f33-496f-be31-5c0513117c9f-1_all_2580.jpg"></div>
+                <div class="grid-item" onclick="focusPhoto(this)"><img src="1000235670.jpg"></div>
+                <div class="grid-item" onclick="focusPhoto(this)"><img src="1000235683.jpg"></div>
+                <div class="grid-item" onclick="focusPhoto(this)"><img src="1000235671.jpg"></div>
+                <div class="grid-item" onclick="focusPhoto(this)"><img src="1000007807.jpg"></div>
+                <div class="grid-item" onclick="focusPhoto(this)"><img src="1000008310.jpg"></div>
+                <div class="grid-item" onclick="focusPhoto(this)"><img src="1000008241.jpg"></div>
+            </div>
+
+            <div class="typewriter-box" style="min-height: 60px;">
+                <p id="text4"></p>
+            </div>
+            <button class="btn" id="btn4" style="display:none;" onclick="nextSlide(5)">Terakhir 💖</button>
+        </div>
+
+        <!-- SLIDE 5: PENUTUP -->
+        <div class="slide" id="slide5">
+            <h1>Thank You, Bestie! 🌸</h1>
+            <span class="highlight-text">Terima Kasih Banyak Ya! 🥰</span>
+            <div class="typewriter-box">
+                <p id="text5"></p>
+            </div>
+            <button class="btn" id="btn5" style="display:none;" onclick="ulangi()">&nbsp;Ulangi Dari Awal 🔄&nbsp;</button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 1;
+        let typeTimer;
+        const music = document.getElementById("bgMusic");
+        const lightbox = document.getElementById("photoLightbox");
+        const focusedImage = document.getElementById("focusedImage");
+
+        const pesanData = {
+            2: "Ciyeee, kaget ya tiba-tiba kukirim ginian? mwehehe dibaca sampai akhir yak!",
+            3: "Jika ternyata benar bahwa setiap orang ada masanya, maka denganmu adalah satu satunya masa yang tidak pernah ingi ku habiskan, Terimakasih sudah hadir dan memberikan banyak kisah dan cinta untuk anak yang kesepian ini makasih udah jadi garda terdepanku dalam diriku yang introvet kala itu,maybe kalau tidak kenal dirimu sampai sekarang aku g merasakan yang namanya menjadi anak ekstrovert. Semoga pertemanan kita sampai tua ya seng masih banyak wishlist bareng kita yang belum tercapai nih mwehehe, Makasih buat segalanya seng",
+            4: "Gak kerasa ya, udah banyak momen seru yang kita lewati bareng dari dulu sampai sekarang. 💕",
+            5: "Makasih untuk segala hal baik yang udah kamu bawa ke hidupku. Semoga persahabatan kita ini awet terus sampai kita tua nanti ya! Sukses dan bahagia selalu buat kamu, sengkuh-ku sayang! 🤍✨"
+        };
+
+        function mulaiWeb() {
+            music.play().catch(err => console.log("Musik butuh interaksi"));
+            nextSlide(2);
+        }
+
+        function nextSlide(slideNumber) {
+            clearTimeout(typeTimer);
+
+            document.getElementById(`slide${currentSlide}`).classList.remove('active');
+            currentSlide = slideNumber;
+            document.getElementById(`slide${currentSlide}`).classList.add('active');
+
+            if (pesanData[slideNumber]) {
+                const targetElement = document.getElementById(`text${slideNumber}`);
+                const targetBtn = document.getElementById(`btn${slideNumber}`);
+                
+                targetElement.innerHTML = ""; 
+                if(targetBtn) targetBtn.style.display = "none"; 
+
+                typeWriterEffect(pesanData[slideNumber], targetElement, 0, targetBtn);
+            }
+        }
+
+        function typeWriterEffect(text, element, index, button) {
+            if (index < text.length) {
+                element.innerHTML = text.substring(0, index + 1) + '<span class="cursor"></span>';
+                index++;
+                typeTimer = setTimeout(() => {
+                    typeWriterEffect(text, element, index, button);
+                }, 35); 
+            } else {
+                const cursorSpan = element.querySelector('.cursor');
+                if (cursorSpan) cursorSpan.remove();
+                if (button) button.style.display = "inline-block";
+            }
+        }
+
+        function focusPhoto(element) {
+            const imgSrc = element.querySelector("img").src;
+            focusedImage.src = imgSrc;
+            lightbox.classList.add("show");
+        }
+
+        function closePhoto() {
+            lightbox.classList.remove("show");
+        }
+
+        function ulangi() {
+            nextSlide(1);
+        }
+    </script>
+</body>
+</html>
